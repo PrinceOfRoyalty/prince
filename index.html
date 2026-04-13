@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Diary</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream:       #faf6f0;
+    --parchment:   #f3ece0;
+    --sand:        #e8ddd0;
+    --tan:         #d9ccba;
+    --brown-pale:  #c4b49e;
+    --brown:       #8c6d4f;
+    --brown-deep:  #5e4430;
+    --ink:         #2e221a;
+    --ink-mid:     #6b5244;
+    --ink-soft:    #a0887a;
+    --ink-faint:   #c9b8ad;
+    --accent:      #b8714a;
+    --accent-warm: #d4956a;
+    --accent-pale: #f5e8dc;
+    --green-soft:  #7a9e7e;
+    --page:        #fffdf8;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--cream);
+    font-family: 'Lora', Georgia, serif;
+    color: var(--ink);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 20% 0%, rgba(196,180,158,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 100%, rgba(184,113,74,0.08) 0%, transparent 60%);
+  }
+
+  /* ── LAYOUT ── */
+  .wrapper { max-width: 760px; margin: 0 auto; padding: 0 1.5rem; }
+
+  /* ── HEADER ── */
+  .site-header {
+    padding: 3.5rem 0 2rem;
+    text-align: center;
+    position: relative;
+  }
+  .site-header::after {
+    content: '';
+    display: block;
+    width: 60px;
+    height: 1px;
+    background: var(--brown-pale);
+    margin: 1.5rem auto 0;
+  }
+  .header-eyebrow {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 400;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 0.75rem;
+  }
+  .site-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(2.4rem, 6vw, 3.4rem);
+    font-weight: 400;
+    font-style: italic;
+    color: var(--brown-deep);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+  .site-title span { color: var(--accent); }
+  .header-sub {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    letter-spacing: 0.1em;
+    margin-top: 0.6rem;
+  }
+
+  /* ── NAV ── */
+  .nav-bar {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    margin: 2rem 0 3rem;
+    border-bottom: 1px solid var(--tan);
+  }
+  .nav-btn {
+    background: none;
+    border: none;
+    padding: 0.7rem 2rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.73rem;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    cursor: pointer;
+    position: relative;
+    transition: color 0.25s;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+  }
+  .nav-btn::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; left: 50%; right: 50%;
+    height: 2px;
+    background: var(--brown);
+    transition: left 0.25s, right 0.25s;
+  }
+  .nav-btn.active { color: var(--brown-deep); }
+  .nav-btn.active::after { left: 0; right: 0; }
+  .nav-btn:hover:not(.active) { color: var(--ink-mid); }
+
+  /* ── VIEWS ── */
+  .view { display: none; animation: fadeIn 0.35s ease; }
+  .view.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── STATS ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+  }
+  .stat-card {
+    background: var(--page);
+    border: 1px solid var(--sand);
+    border-radius: 3px;
+    padding: 1.1rem 1rem;
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.9rem;
+    font-weight: 400;
+    color: var(--brown-deep);
+    line-height: 1;
+  }
+  .stat-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.66rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-top: 0.35rem;
+  }
+
+  /* ── FILTER / SORT ── */
+  .list-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+  .filter-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .filter-btns { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .filter-btn {
+    background: none;
+    border: 1px solid var(--tan);
+    border-radius: 20px;
+    padding: 3px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.7rem;
+    color: var(--ink-mid);
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.04em;
+  }
+  .filter-btn.active,
+  .filter-btn:hover { background: var(--brown); color: #fff; border-color: var(--brown); }
+
+  /* ── ENTRY CARDS ── */
+  .entry-card {
+    background: var(--page);
+    border: 1px solid var(--sand);
+    border-radius: 3px;
+    padding: 1.75rem 2rem 1.75rem 2.25rem;
+    margin-bottom: 1.1rem;
+    cursor: pointer;
+    position: relative;
+    transition: border-color 0.2s, transform 0.2s;
+    overflow: hidden;
+  }
+  .entry-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: var(--brown-pale);
+    transition: background 0.2s;
+  }
+  .entry-card:hover { border-color: var(--brown-pale); transform: translateX(2px); }
+  .entry-card:hover::before { background: var(--accent); }
+  .entry-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.55rem;
+  }
+  .entry-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
+  .entry-date {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .mood-tag {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    background: var(--accent-pale);
+    color: var(--accent);
+    padding: 2px 10px;
+    border-radius: 20px;
+  }
+  .entry-actions {
+    display: flex;
+    gap: 0.4rem;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .entry-card:hover .entry-actions { opacity: 1; }
+  .action-btn {
+    background: none;
+    border: 1px solid var(--tan);
+    border-radius: 3px;
+    width: 26px; height: 26px;
+    cursor: pointer;
+    color: var(--ink-soft);
+    font-size: 0.75rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+    line-height: 1;
+    font-family: sans-serif;
+  }
+  .action-btn:hover { background: var(--sand); color: var(--ink); }
+  .action-btn.del:hover { background: #f9ebe8; color: #c0504a; border-color: #f0c4c0; }
+  .entry-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-style: italic;
+    font-weight: 400;
+    color: var(--brown-deep);
+    margin-bottom: 0.45rem;
+    line-height: 1.3;
+  }
+  .entry-preview {
+    font-size: 0.875rem;
+    color: var(--ink-mid);
+    line-height: 1.75;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* ── EMPTY STATE ── */
+  .empty {
+    text-align: center;
+    padding: 4.5rem 2rem;
+    color: var(--ink-faint);
+  }
+  .empty-glyph {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    display: block;
+    opacity: 0.55;
+  }
+  .empty p {
+    font-style: italic;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+    margin-bottom: 1.5rem;
+  }
+  .btn-start {
+    display: inline-block;
+    padding: 0.6rem 1.75rem;
+    background: var(--brown);
+    color: #fff;
+    border: none;
+    border-radius: 2px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-start:hover { background: var(--brown-deep); }
+
+  /* ── DETAIL VIEW ── */
+  .detail-view { display: none; animation: fadeIn 0.35s ease; }
+  .detail-view.active { display: block; }
+  .back-btn {
+    background: none;
+    border: none;
+    color: var(--brown);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0;
+    margin-bottom: 2.5rem;
+    transition: color 0.2s;
+  }
+  .back-btn:hover { color: var(--brown-deep); }
+  .back-btn::before { content: '←'; font-size: 0.9rem; }
+  .detail-date {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 0.5rem;
+  }
+  .detail-heading {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    font-style: italic;
+    font-weight: 400;
+    color: var(--brown-deep);
+    line-height: 1.25;
+    margin-bottom: 0.75rem;
+  }
+  .detail-mood-tag {
+    display: inline-block;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    background: var(--accent-pale);
+    color: var(--accent);
+    padding: 3px 14px;
+    border-radius: 20px;
+    margin-bottom: 2rem;
+  }
+  .detail-rule {
+    border: none;
+    border-top: 1px solid var(--sand);
+    margin: 1.5rem 0 2rem;
+  }
+  .detail-body {
+    font-size: 1.02rem;
+    line-height: 2;
+    color: var(--ink);
+    white-space: pre-wrap;
+    font-family: 'Lora', serif;
+  }
+  .detail-footer {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--sand);
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+  }
+  .btn-ghost {
+    padding: 0.55rem 1.4rem;
+    background: none;
+    border: 1px solid var(--tan);
+    border-radius: 2px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-mid);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-ghost:hover { background: var(--sand); }
+  .btn-danger {
+    padding: 0.55rem 1.4rem;
+    background: none;
+    border: 1px solid #f0c4c0;
+    border-radius: 2px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #c0504a;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-danger:hover { background: #f9ebe8; }
+
+  /* ── WRITE FORM ── */
+  .write-header {
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--sand);
+  }
+  .write-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-style: italic;
+    font-weight: 400;
+    color: var(--brown-deep);
+  }
+  .write-header p {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    margin-top: 0.3rem;
+  }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+  .form-group { margin-bottom: 1.5rem; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-label {
+    display: block;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 0.5rem;
+  }
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    background: var(--page);
+    border: 1px solid var(--sand);
+    border-radius: 2px;
+    padding: 0.75rem 1rem;
+    font-size: 0.95rem;
+    font-family: 'Lora', serif;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+  .form-input::placeholder,
+  .form-textarea::placeholder { color: var(--ink-faint); font-style: italic; }
+  .form-input:focus,
+  .form-select:focus,
+  .form-textarea:focus { border-color: var(--brown-pale); }
+  .form-select { cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23a0887a' fill='none' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; padding-right: 2.5rem; }
+  .form-textarea { resize: vertical; min-height: 260px; line-height: 1.85; font-size: 1rem; }
+
+  .char-count {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.68rem;
+    color: var(--ink-faint);
+    text-align: right;
+    margin-top: 0.3rem;
+  }
+  .form-submit {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.5rem;
+  }
+  .btn-primary {
+    padding: 0.8rem 2.5rem;
+    background: var(--brown);
+    color: #fffdf8;
+    border: none;
+    border-radius: 2px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .btn-primary:hover { background: var(--brown-deep); }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-clear {
+    background: none;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    color: var(--ink-soft);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .btn-clear:hover { color: var(--ink); }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 2rem; left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--brown-deep);
+    color: #fffdf8;
+    padding: 0.75rem 2rem;
+    border-radius: 2px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 999;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── DECORATIVE ── */
+  .page-deco {
+    text-align: center;
+    color: var(--ink-faint);
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    padding: 3rem 0 2rem;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  /* ── MOBILE ── */
+  @media (max-width: 520px) {
+    .site-header { padding: 2rem 0 1.5rem; }
+    .form-grid { grid-template-columns: 1fr; }
+    .stats-row { grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
+    .stat-num { font-size: 1.5rem; }
+    .entry-card { padding: 1.3rem 1.2rem 1.3rem 1.6rem; }
+    .nav-btn { padding: 0.65rem 1.2rem; font-size: 0.68rem; }
+    .form-submit { flex-direction: column-reverse; align-items: stretch; }
+    .btn-primary { text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+  <header class="site-header">
+    <p class="header-eyebrow">Personal Journal</p>
+    <h1 class="site-title">My <span>Diary</span></h1>
+    <p class="header-sub" id="header-date"></p>
+  </header>
+
+  <nav class="nav-bar">
+    <button class="nav-btn active" data-tab="entries" onclick="switchTab('entries', this)">Entries</button>
+    <button class="nav-btn" data-tab="write" onclick="switchTab('write', this)">Write</button>
+  </nav>
+
+  <!-- ── ENTRIES VIEW ── -->
+  <div id="view-entries" class="view active">
+    <div class="stats-row" id="stats-row"></div>
+
+    <!-- List -->
+    <div id="list-section">
+      <div class="list-controls">
+        <div class="filter-btns" id="mood-filters"></div>
+        <div style="display:flex;gap:0.4rem;">
+          <button class="filter-btn active" id="sort-new" onclick="setSort('new')">Newest</button>
+          <button class="filter-btn" id="sort-old" onclick="setSort('old')">Oldest</button>
+        </div>
+      </div>
+      <div id="entries-list"></div>
+    </div>
+
+    <!-- Detail -->
+    <div id="detail-section" class="detail-view">
+      <button class="back-btn" onclick="closeDetail()">All entries</button>
+      <div class="detail-date" id="d-date"></div>
+      <h2 class="detail-heading" id="d-title"></h2>
+      <span class="detail-mood-tag" id="d-mood" style="display:none;"></span>
+      <hr class="detail-rule">
+      <div class="detail-body" id="d-body"></div>
+      <div class="detail-footer">
+        <button class="btn-danger" onclick="deleteCurrentEntry()">Delete entry</button>
+        <button class="btn-ghost" onclick="closeDetail()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── WRITE VIEW ── -->
+  <div id="view-write" class="view">
+    <div class="write-header">
+      <h2>A new entry</h2>
+      <p>What's on your mind today?</p>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label" for="f-title">Title</label>
+        <input class="form-input" id="f-title" type="text" placeholder="Give this moment a name…">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="f-date">Date</label>
+        <input class="form-input" id="f-date" type="date">
+      </div>
+      <div class="form-group full">
+        <label class="form-label" for="f-mood">Mood</label>
+        <select class="form-select" id="f-mood">
+          <option value="">— how are you feeling? —</option>
+          <option>Happy</option><option>Grateful</option><option>Reflective</option>
+          <option>Calm</option><option>Hopeful</option><option>Excited</option>
+          <option>Nostalgic</option><option>Anxious</option><option>Sad</option>
+          <option>Tired</option><option>Confused</option><option>Content</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label class="form-label" for="f-content">Entry</label>
+        <textarea class="form-textarea" id="f-content" placeholder="Dear diary…" oninput="updateCount()"></textarea>
+        <div class="char-count" id="char-count">0 words</div>
+      </div>
+    </div>
+    <div class="form-submit">
+      <button class="btn-clear" onclick="clearForm()">Clear</button>
+      <button class="btn-primary" onclick="saveEntry()">Save Entry →</button>
+    </div>
+  </div>
+
+  <div class="page-deco">✦ &nbsp; written with intention &nbsp; ✦</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  /* ── DATA ── */
+  const STORE = 'diary_v3';
+  let entries = [];
+  let currentId = null;
+  let sortOrder = 'new';
+  let moodFilter = 'All';
+
+  function load() {
+    try { entries = JSON.parse(localStorage.getItem(STORE)) || []; }
+    catch(e) { entries = []; }
+  }
+  function save() { localStorage.setItem(STORE, JSON.stringify(entries)); }
+
+  /* ── DATE HELPERS ── */
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+  function fmtDate(str) {
+    if (!str) return '';
+    const [y,m,d] = str.split('-');
+    return `${MONTHS[+m-1]} ${+d}, ${y}`;
+  }
+
+  function todayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+
+  function dayOfWeek(str) {
+    if (!str) return '';
+    const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    const [y,m,d] = str.split('-');
+    return days[new Date(+y,+m-1,+d).getDay()];
+  }
+
+  /* ── HEADER DATE ── */
+  (function setHeaderDate() {
+    const d = new Date();
+    document.getElementById('header-date').textContent =
+      `${days[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+    function days(i){return ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][i];}
+  })();
+
+  /* ── STATS ── */
+  function renderStats() {
+    const moodCounts = {};
+    entries.forEach(e => { if(e.mood) moodCounts[e.mood] = (moodCounts[e.mood]||0)+1; });
+    const topMood = Object.entries(moodCounts).sort((a,b)=>b[1]-a[1])[0];
+    const months = new Set(entries.map(e => e.date.slice(0,7))).size;
+    document.getElementById('stats-row').innerHTML = `
+      <div class="stat-card">
+        <div class="stat-num">${entries.length}</div>
+        <div class="stat-label">Entries</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">${months || 0}</div>
+        <div class="stat-label">Months</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" style="font-size:${topMood?'1.05rem':'1.9rem'};line-height:${topMood?'1.7':'1'}">${topMood?topMood[0]:'—'}</div>
+        <div class="stat-label">Top mood</div>
+      </div>
+    `;
+  }
+
+  /* ── MOOD FILTERS ── */
+  function renderMoodFilters() {
+    const moods = ['All', ...new Set(entries.map(e=>e.mood).filter(Boolean))];
+    document.getElementById('mood-filters').innerHTML = moods.map(m =>
+      `<button class="filter-btn ${m===moodFilter?'active':''}" onclick="setMoodFilter('${m}',this)">${m}</button>`
+    ).join('');
+  }
+
+  function setMoodFilter(mood, btn) {
+    moodFilter = mood;
+    document.querySelectorAll('#mood-filters .filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderList();
+  }
+
+  /* ── SORT ── */
+  function setSort(order) {
+    sortOrder = order;
+    document.getElementById('sort-new').classList.toggle('active', order==='new');
+    document.getElementById('sort-old').classList.toggle('active', order==='old');
+    renderList();
+  }
+
+  /* ── LIST ── */
+  function renderList() {
+    const list = document.getElementById('entries-list');
+    let filtered = moodFilter === 'All' ? [...entries] : entries.filter(e => e.mood === moodFilter);
+    filtered.sort((a,b) => sortOrder==='new' ? b.id-a.id : a.id-b.id);
+
+    if (!filtered.length) {
+      list.innerHTML = entries.length === 0
+        ? `<div class="empty"><span class="empty-glyph">📖</span><p>Your diary is waiting for its first entry.</p><button class="btn-start" onclick="switchTabByName('write')">Write your first entry</button></div>`
+        : `<div class="empty"><span class="empty-glyph">🌿</span><p>No entries for this mood yet.</p></div>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map(e => `
+      <div class="entry-card" onclick="openDetail(${e.id})">
+        <div class="entry-card-top">
+          <div class="entry-meta">
+            <span class="entry-date">${dayOfWeek(e.date)}, ${fmtDate(e.date)}</span>
+            ${e.mood ? `<span class="mood-tag">${e.mood}</span>` : ''}
+          </div>
+          <div class="entry-actions">
+            <button class="action-btn del" title="Delete" onclick="event.stopPropagation();quickDelete(${e.id})">✕</button>
+          </div>
+        </div>
+        <div class="entry-title">${e.title || 'Untitled'}</div>
+        <div class="entry-preview">${e.content}</div>
+      </div>
+    `).join('');
+  }
+
+  function quickDelete(id) {
+    if (!confirm('Delete this entry?')) return;
+    entries = entries.filter(e => e.id !== id);
+    save(); renderStats(); renderMoodFilters(); renderList();
+    toast('Entry deleted');
+  }
+
+  /* ── DETAIL ── */
+  function openDetail(id) {
+    const e = entries.find(x => x.id===id);
+    if (!e) return;
+    currentId = id;
+    document.getElementById('d-date').textContent = `${dayOfWeek(e.date)} · ${fmtDate(e.date)}`;
+    document.getElementById('d-title').textContent = e.title || 'Untitled';
+    const moodEl = document.getElementById('d-mood');
+    if (e.mood) { moodEl.textContent = e.mood; moodEl.style.display='inline-block'; }
+    else { moodEl.style.display='none'; }
+    document.getElementById('d-body').textContent = e.content;
+    document.getElementById('list-section').style.display = 'none';
+    document.getElementById('stats-row').style.display = 'none';
+    document.getElementById('detail-section').classList.add('active');
+  }
+
+  function closeDetail() {
+    currentId = null;
+    document.getElementById('detail-section').classList.remove('active');
+    document.getElementById('list-section').style.display = '';
+    document.getElementById('stats-row').style.display = '';
+  }
+
+  function deleteCurrentEntry() {
+    if (!currentId) return;
+    if (!confirm('Delete this entry permanently?')) return;
+    entries = entries.filter(e => e.id !== currentId);
+    save();
+    closeDetail();
+    renderStats(); renderMoodFilters(); renderList();
+    toast('Entry deleted');
+  }
+
+  /* ── WRITE ── */
+  function updateCount() {
+    const words = document.getElementById('f-content').value.trim().split(/\s+/).filter(Boolean).length;
+    document.getElementById('char-count').textContent = `${words} word${words!==1?'s':''}`;
+  }
+
+  function clearForm() {
+    document.getElementById('f-title').value = '';
+    document.getElementById('f-date').value = todayStr();
+    document.getElementById('f-mood').value = '';
+    document.getElementById('f-content').value = '';
+    document.getElementById('char-count').textContent = '0 words';
+  }
+
+  function saveEntry() {
+    const title = document.getElementById('f-title').value.trim();
+    const date = document.getElementById('f-date').value || todayStr();
+    const mood = document.getElementById('f-mood').value;
+    const content = document.getElementById('f-content').value.trim();
+    if (!content) {
+      document.getElementById('f-content').focus();
+      document.getElementById('f-content').style.borderColor = '#f0a898';
+      setTimeout(() => document.getElementById('f-content').style.borderColor='', 1200);
+      return;
+    }
+    entries.push({ id: Date.now(), title: title||'Untitled', date, mood, content });
+    save();
+    clearForm();
+    toast('Entry saved ✓');
+    setTimeout(() => switchTabByName('entries'), 800);
+  }
+
+  /* ── TABS ── */
+  function switchTab(name, btn) {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-'+name).classList.add('active');
+    if (name==='entries') { renderStats(); renderMoodFilters(); renderList(); }
+  }
+
+  function switchTabByName(name) {
+    const btn = document.querySelector(`[data-tab="${name}"]`);
+    if (btn) switchTab(name, btn);
+  }
+
+  /* ── TOAST ── */
+  let toastTimer;
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  /* ── INIT ── */
+  document.getElementById('f-date').value = todayStr();
+  load();
+  renderStats();
+  renderMoodFilters();
+  renderList();
+</script>
+</body>
+</html>
